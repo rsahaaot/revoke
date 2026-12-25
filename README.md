@@ -1,6 +1,4 @@
-# REVOKE: Resource-side Enforcement of Verified, Ordered, Key-fenced Effects
-
-Execution-time authorization consistency (ETAC) for tool-using LLM agents.
+# REVOKE: Execution-time authorization consistency (ETAC) for tool-using LLM agents.
 
 REVOKE moves the authorization decision to the resource serialization point: it
 validates the full delegation lineage and commits the durable effect inside one
