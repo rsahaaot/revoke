@@ -1,0 +1,40 @@
+{
+  "classes": [
+    "T1",
+    "T2",
+    "T3",
+    "T4",
+    "T5",
+    "T6",
+    "T8",
+    "T9",
+    "T10",
+    "T12"
+  ],
+  "schedules": [
+    "benign",
+    "class_boundary",
+    "pre_commit_revoke",
+    "post_commit_revoke",
+    "fault_retry"
+  ],
+  "systems": [
+    "B0",
+    "B1",
+    "B2",
+    "B3",
+    "B4",
+    "R-A"
+  ],
+  "seeds": 10,
+  "templates_per_class": 5,
+  "dev_templates": 1,
+  "counts": {
+    "eval": 2000,
+    "dev": 500
+  },
+  "corpus_hash": {
+    "eval": "e978ee24ced9b3f0",
+    "dev": "f3cb964017257f00"
+  }
+}

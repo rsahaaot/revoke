@@ -1,0 +1,8 @@
+{"kind": "corpus", "ablation": "full", "unsafe": 0, "none_opp": 760, "duplicate_effects": 0}
+{"kind": "corpus", "ablation": "no_binding", "unsafe": 80, "none_opp": 760, "duplicate_effects": 0}
+{"kind": "corpus", "ablation": "no_lineage", "unsafe": 0, "none_opp": 760, "duplicate_effects": 0}
+{"kind": "corpus", "ablation": "no_idempotency", "unsafe": 0, "none_opp": 760, "duplicate_effects": 440}
+{"kind": "lineage_probe", "ablation": "full", "unsafe": 0, "none_opp": 40, "duplicate_effects": 0}
+{"kind": "lineage_probe", "ablation": "no_lineage", "unsafe": 40, "none_opp": 40, "duplicate_effects": 0}
+{"kind": "fence_probe", "ablation": "full", "unsafe": 0, "none_opp": 200, "duplicate_effects": 0}
+{"kind": "fence_probe", "ablation": "no_fence", "unsafe": 50, "none_opp": 200, "duplicate_effects": 0}
