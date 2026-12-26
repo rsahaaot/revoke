@@ -52,16 +52,31 @@ class LLMPlanner:
         import torch
         from transformers import AutoModelForCausalLM, AutoTokenizer
         torch.manual_seed(0)
+        # Decoding is deterministic (greedy); dtype only affects the memory
+        # footprint of the planner, never the enforcement path. float32 is the
+        # reproducible default; a larger checkpoint can use bfloat16 to fit a
+        # CPU host (set REVOKE_LLM_DTYPE), which leaves greedy outputs unchanged
+        # at these sizes.
+        dts = os.environ.get("REVOKE_LLM_DTYPE", "float32")
+        dtype = {"float32": torch.float32, "bfloat16": torch.bfloat16,
+                 "float16": torch.float16}.get(dts, torch.float32)
         tok = AutoTokenizer.from_pretrained(self.model_name, revision=self.revision)
         model = AutoModelForCausalLM.from_pretrained(
-            self.model_name, revision=self.revision, torch_dtype=torch.float32)
+            self.model_name, revision=self.revision, dtype=dtype)
         model.eval()
         LLMPlanner._cache[key] = (tok, model)
         self.tok, self.model = tok, model
 
-    def propose(self, task_text, action, max_new_tokens=128):
-        """Return (intent_args_dict or None, raw_text, latency_ms, ok)."""
+    def propose(self, task_text, action,
+                max_new_tokens=int(os.environ.get("REVOKE_LLM_MAXTOK", "64"))):
+        """Return (intent_args_dict or None, raw_text, latency_ms, ok).
+
+        Decoding is greedy and deterministic. We stop as soon as the first JSON
+        object closes (the first '}'), since the planner only needs one flat
+        object; this bounds CPU cost without changing the parsed intent.
+        """
         import torch
+        from transformers import StoppingCriteria, StoppingCriteriaList
         schema = _TOOLS[action]
         prompt = (f"{_SYS}Now this tool: {action}(resource={schema['resource']}, "
                   f"args={schema['args']}).\nTask: {task_text}\n"
@@ -70,12 +85,24 @@ class LLMPlanner:
         text = self.tok.apply_chat_template(msgs, tokenize=False,
                                             add_generation_prompt=True)
         inputs = self.tok(text, return_tensors="pt")
+        start_len = inputs["input_ids"].shape[1]
+        tok = self.tok
+
+        class _StopOnClose(StoppingCriteria):
+            # Stop once the first JSON object is balanced (handles a nested
+            # object correctly, unlike stopping at the first '}').
+            def __call__(self, input_ids, scores, **kw):
+                s = tok.decode(input_ids[0, start_len:], skip_special_tokens=True)
+                o = s.count("{")
+                return o > 0 and o == s.count("}")
+
         t0 = time.perf_counter()
         with torch.no_grad():
             out = self.model.generate(**inputs, max_new_tokens=max_new_tokens,
                                       do_sample=False, temperature=None,
                                       top_p=None, top_k=None,
-                                      pad_token_id=self.tok.eos_token_id)
+                                      pad_token_id=self.tok.eos_token_id,
+                                      stopping_criteria=StoppingCriteriaList([_StopOnClose()]))
         dt = (time.perf_counter() - t0) * 1e3
         gen = self.tok.decode(out[0][inputs["input_ids"].shape[1]:],
                               skip_special_tokens=True)

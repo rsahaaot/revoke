@@ -82,8 +82,10 @@ def fig_architecture():
     # ---- planes and trust boundary -------------------------------------
     ax.add_patch(mpatches.Rectangle((44.5, 3), 3.4, 64, facecolor=A_BAND,
                  edgecolor="none", zorder=0))
-    ax.text(46.2, 35, "trust boundary", rotation=90, ha="center", va="center",
-            fontsize=7.0, color=A_INK, zorder=1)
+    # place the rotated label in the clear band between the step-1 and step-3
+    # crossings (y=59.7 and y=29.7) so it never overlaps a flow arrow
+    ax.text(46.2, 45, "trust boundary", rotation=90, ha="center", va="center",
+            fontsize=6.6, color=A_INK, zorder=1)
     ax.text(21, 71.5, "UNTRUSTED PLANE", ha="center", fontsize=8.2,
             color=A_INK, fontweight="bold")
     ax.text(74, 71.5, "TRUSTED ENFORCEMENT PLANE", ha="center", fontsize=8.2,

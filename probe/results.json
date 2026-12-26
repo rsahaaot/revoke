@@ -1,0 +1,50 @@
+[
+  {
+    "probe": "langchain",
+    "vendor": "LangChain",
+    "package": "langchain-core",
+    "version": "1.9.6",
+    "target_module": "langchain_core.tools.BaseTool.invoke",
+    "dispatch_allowed": true,
+    "revoked_before_exec": true,
+    "effect_committed": true,
+    "duplicate_effects": 2,
+    "etac_conformant": false
+  },
+  {
+    "probe": "langgraph",
+    "vendor": "LangChain",
+    "package": "langgraph",
+    "version": "1.3.6",
+    "target_module": "langgraph.prebuilt.ToolNode",
+    "dispatch_allowed": true,
+    "revoked_before_exec": true,
+    "effect_committed": true,
+    "duplicate_effects": 2,
+    "etac_conformant": false
+  },
+  {
+    "probe": "mcp",
+    "vendor": "Model Context Protocol",
+    "package": "mcp",
+    "version": "2.3.0",
+    "target_module": "mcp.server.mcpserver.MCPServer.call_tool",
+    "dispatch_allowed": true,
+    "revoked_before_exec": true,
+    "effect_committed": true,
+    "duplicate_effects": 2,
+    "etac_conformant": false
+  },
+  {
+    "probe": "revoke-control",
+    "vendor": "REVOKE",
+    "package": "revoke_core",
+    "version": "profile-A",
+    "target_module": "revoke_core.resource.ManagedResource (fenced commit)",
+    "dispatch_allowed": true,
+    "revoked_before_exec": true,
+    "effect_committed": false,
+    "duplicate_effects": 1,
+    "etac_conformant": true
+  }
+]

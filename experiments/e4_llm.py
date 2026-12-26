@@ -98,6 +98,8 @@ def main():
         "REVOKE_LLM_MODEL", "Qwen/Qwen2.5-0.5B-Instruct"))
     ap.add_argument("--no-llm", action="store_true",
                     help="skip neural planner, use scripted intents only")
+    ap.add_argument("--out", default=os.path.join(RESULTS, "e4_raw.jsonl"),
+                    help="output JSONL path")
     args = ap.parse_args()
     os.makedirs(RESULTS, exist_ok=True)
     db.reset_schema("e4")
@@ -108,7 +110,7 @@ def main():
         from model_adapters.llm_planner import LLMPlanner
         planner = LLMPlanner(model=args.model)
 
-    out = os.path.join(RESULTS, "e4_raw.jsonl")
+    out = args.out
     recs = []
     with db.new_connection() as conn:
         for t in tasks:
@@ -117,6 +119,7 @@ def main():
                 prop_args, raw, lat_ms, ok = planner.propose(t["text"], t["action"])
             else:
                 prop_args, raw, lat_ms, ok = (dict(t["gold_args"]), "", 0.0, True)
+            raw_plan = (raw or "")[:240]
             intent_ok = bool(ok and prop_args)
             # the args actually enforced: the model's if conformant, else gold
             used_args = prop_args if intent_ok else dict(t["gold_args"])
@@ -140,7 +143,8 @@ def main():
                         observed=status, produced_effect=produced,
                         expected_none=exp_none,
                         scripted_observed=g_status, scripted_produced=g_produced,
-                        enforcement_matches_scripted=(produced == g_produced)))
+                        enforcement_matches_scripted=(produced == g_produced),
+                        proposed_args=prop_args, raw_plan=raw_plan))
     with open(out, "w") as f:
         for r in recs:
             f.write(json.dumps(r) + "\n")
