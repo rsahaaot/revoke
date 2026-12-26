@@ -21,8 +21,7 @@ formal/           TLA+ model + TLC configs (ETAC check + counterexample)
 analysis/         statistics (cluster-bootstrap) and figure generation
 results/          raw JSONL results, stats.json, TLC transcripts
 figures/          publication PNG figures
-paper/            LaTeX sources (main + supplementary), bib, compiled PDFs
-```
+
 
 ## Requirements
 
