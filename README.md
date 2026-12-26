@@ -71,11 +71,6 @@ produce the committed results.
 | E5 performance | REVOKE adds ~1.3% commit latency over the strong atomic baseline at low load |
 | E6 ablation | each removed mechanism reintroduces a specific failure class; full REVOKE shows none |
 
-## Scope and ethics
-
-All experiments use synthetic fixtures and local services only. No production or
-public service is probed, and no real accounts or personal data are used. See
-`docs/ETHICS.md` and the paper's Ethical Considerations appendix.
 
 ## License
 
